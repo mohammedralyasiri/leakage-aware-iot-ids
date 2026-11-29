@@ -45,7 +45,7 @@ Full reproduction (several hours on CPU):
 ./run_all.sh
 ```
 
-Useful environment variables: `RESULTS_DIR` (output folder), `DATASET` (`ton` or `edge`), `DROP_FEATURES` (comma-separated attributes to remove), `MIN_CLASS_N` (drop classes with fewer distinct flows), `SAVE_PRED` (store test probabilities), `PERM_SEED` (permute CNN input columns), `FAST` / `NO_CNN` (skip stacked or neural models in `zeroday.py`).
+Useful environment variables: `RESULTS_DIR` (output folder), `DATASET` (`ton` or `edge`), `DROP_FEATURES` (comma-separated attributes to remove), `MIN_CLASS_N` (drop classes with fewer distinct flows), `SAVE_PRED` (store test probabilities), `PERM_SEED` (permute CNN input columns), `P4_MAP_SEED` (use a random source-host partition for P4 instead of the fixed map), `FAST` / `NO_CNN` (skip stacked or neural models in `zeroday.py`).
 
 `p4_host_folds.json` fixes the source-host→fold assignment of P4, so that P4 is identical across scikit-learn versions (older releases produce degenerate folds with `StratifiedGroupKFold(shuffle=True)`).
 
@@ -59,6 +59,9 @@ Useful environment variables: `RESULTS_DIR` (output folder), `DATASET` (`ton` or
 | `aggregate.py`, `agg2.py` | aggregation, statistics, figures |
 | `scripts/host_bootstrap.py` | host-level cluster bootstrap of the pooled P4 MCC |
 | `scripts/edge_audit.py` | Edge-IIoTset duplication and conflict audit |
+| `scripts/host_sensitivity.py` | leave-one-host-out and attacker-host subsampling of the pooled P4 gain |
+| `scripts/host_partitions.py` | repeated random host partitions of P4 (Table 11) |
+| `scripts/frontend_bootstrap.py`, `scripts/mixed_effects.py` | MLP-versus-CNN front-end bootstrap and mixed-effects statistics |
 | `notebook/` | self-contained Kaggle notebook (ToN-IoT) |
 
 ## License and citation
