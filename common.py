@@ -76,7 +76,18 @@ def split_protocol(df, protocol, seed, test_size=0.2):
         # Fixed source-host -> fold map (generated once with StratifiedGroupKFold(5, shuffle=True, random_state=0),
         # scikit-learn 1.9). Older scikit-learn releases (e.g. 1.6) produce degenerate folds with shuffle=True,
         # so the map is shipped with the code to make P4 identical across environments.
-        mp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'p4_host_folds.json')
+        ms = int(os.environ.get('P4_MAP_SEED', '0'))
+        mp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'p4_host_folds.json' if ms == 0 else f'p4_host_folds_m{ms}.json')
+        if ms and not os.path.exists(mp):
+            # additional random host partitions (sensitivity analysis): hosts that carry attack traffic and
+            # benign-only hosts are shuffled separately and dealt round-robin to the five folds
+            rng = np.random.RandomState(ms); hm = {}
+            att = pd.unique(df.loc[df['label'] == 1, 'src_ip'].astype(str))
+            ben = np.setdiff1d(pd.unique(df['src_ip'].astype(str)), att)
+            for grp in (att, ben):
+                g = np.array(grp); rng.shuffle(g)
+                for k, h in enumerate(g): hm[str(h)] = k % 5
+            json.dump(hm, open(mp, 'w'))
         if os.path.exists(mp):
             fold = df['src_ip'].map(json.load(open(mp))).values
             assert not pd.isna(fold).any(), 'unknown source host in P4 fold map'
