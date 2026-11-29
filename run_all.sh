@@ -28,3 +28,6 @@ for s in 0 1 2; do for fam in backdoor ddos dos injection mitm password ransomwa
 for f in 0 1 2 3 4; do SAVE_PRED=1 RESULTS_DIR=results_mlp python run.py P4 bin $f --models CF_MLP,CF_MLP_MI; done
 for s in 0 1 2; do RESULTS_DIR=results_mlp python run.py P3 bin $s --models CF_MLP,CF_MLP_MI; done
 python scripts/host_sensitivity.py && python scripts/frontend_bootstrap.py && python scripts/mixed_effects.py
+# Repeated random host partitions of P4 (Table 11)
+for m in 1 2 3; do for f in 0 1 2 3 4; do P4_MAP_SEED=$m SAVE_PRED=1 RESULTS_DIR=results_map$m python run.py P4 bin $f --models RF,LGBM,XGB_all,XGB_MI,CNN,H_insample,H_stack_MI,H_stack; done; done
+python scripts/host_partitions.py
